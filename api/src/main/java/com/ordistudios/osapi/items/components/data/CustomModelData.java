@@ -1,0 +1,6 @@
+package com.ordistudios.osapi.items.components.data;
+
+import java.util.List;
+
+public record CustomModelData(List<Float> floats, List<Boolean> flags, List<String> strings, List<Integer> colors) {
+}

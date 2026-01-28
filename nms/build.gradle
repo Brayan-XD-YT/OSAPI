@@ -1,0 +1,18 @@
+plugins {
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.19" apply false
+}
+
+group = "com.ordistudios.osapi.nms"
+version = rootProject.version
+
+subprojects {
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    dependencies {
+        compileOnly project(":api")
+    }
+}

@@ -1,0 +1,133 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+    id 'com.gradleup.shadow' version '9.2.2'
+}
+
+group = 'com.ordistudios.osapi'
+version = property("version")
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation project(path: ":api")
+    implementation project(path: ":folia")
+    implementation project(path: ":nms:v1_21_R7_paper")
+    implementation project(path: ":nms:v1_21_R7", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R6", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R5", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R4", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R3", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R2", configuration: "reobf")
+    implementation project(path: ":nms:v1_21_R1", configuration: "reobf")
+    implementation project(path: ":nms:v1_20_R4", configuration: "reobf")
+    implementation project(path: ":nms:v1_20_R3", configuration: "reobf")
+    implementation project(path: ":nms:v1_20_R2", configuration: "reobf")
+    implementation project(path: ":nms:v1_20_R1", configuration: "reobf")
+}
+
+allprojects {
+    apply plugin: 'java'
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    apply plugin: 'com.gradleup.shadow'
+
+    compileJava {
+        options.compilerArgs += ["-parameters"]
+        options.encoding = "UTF-8"
+        options.fork = true
+        dependsOn(clean)
+    }
+
+    repositories {
+        mavenCentral()
+
+        maven {
+            name = 'OrdiStudios'
+            url = 'https://repo.ordistudios.com/releases/'
+        }
+
+        maven {
+            name = 'PaperMC'
+            url = 'https://repo.papermc.io/repository/maven-public/'
+        }
+
+        maven {
+            name = 'PlaceholderAPI'
+            url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
+        }
+
+        maven {
+            name = 'JitPack'
+            url = 'https://jitpack.io/'
+        }
+    }
+
+    dependencies {
+        compileOnly("com.github.ben-manes.caffeine:caffeine:2.9.2")
+        compileOnly("org.apache.commons:commons-math3:3.6.1")
+        compileOnly("it.unimi.dsi:fastutil-core:8.5.12")
+        compileOnly("me.clip:placeholderapi:2.11.5")
+        compileOnly("it.unimi.dsi:fastutil:8.5.12")
+    }
+
+    publishing {
+        afterEvaluate {
+            repositories {
+                maven {
+                    name = "OrdiStudios"
+                    url = "https://repo.ordistudios.com/releases"
+                    credentials {
+                        it.username = "${maven_username}"
+                        it.password = "${maven_password}"
+                    }
+                }
+            }
+
+            publications {
+                shadow(MavenPublication) { ->
+                    artifactId = "osapi"
+                    from components.shadow
+
+                    println("Project: ${project.name}")
+                    if (project.name == "api") {
+                        artifact tasks.javadocJar
+                    }
+                }
+            }
+        }
+    }
+
+    publishToMavenLocal {
+        dependsOn {
+            build
+        }
+    }
+
+    configurations.configureEach {
+        resolutionStrategy {
+            force 'net.kyori:adventure-text-minimessage:4.14.0'
+        }
+    }
+}
+
+tasks.build.dependsOn(shadowJar)
+
+shadowJar {
+    relocate('dev.dejvokep.boostedyaml', 'com.ordistudios.osapi.libs.boostedyaml')
+    relocate('me.neznamy.yamlassist', 'com.ordistudios.osapi.libs.yamlassist')
+    relocate('org.apache.commons.math3', 'com.ordistudios.osapi.libs.math3')
+    relocate('com.github.benmanes', 'com.ordistudios.osapi.libs.caffeine')
+    relocate('org.yaml.snakeyaml', 'com.ordistudios.osapi.libs.snakeyaml')
+    relocate('com.zaxxer.hikari', 'com.ordistudios.osapi.libs.hikari')
+}
+
+allprojects.forEach {
+    it.afterEvaluate {
+        println(it.name + " " + it.group + " " + it.version)
+    }
+}
